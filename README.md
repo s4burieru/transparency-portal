@@ -12,7 +12,9 @@ program or project in any department whose name names the place.
 </p>
 
 **See a sample:** [transparency-portal.bettergov.workers.dev](https://transparency-portal.bettergov.workers.dev),
-the Province of Bohol, built from this repository as it is.
+an upstream sample for the Province of Bohol. This repository itself is configured for
+the **Municipality of Tanay, Rizal** (`portal.config.ts`); `npm run dev` serves it locally
+and `npm run build` writes `dist/`.
 
 It has no backend and no database. Everything comes from the public
 [BetterGov.ph Budget API](https://budget.bettergov.ph/docs), the same data behind
