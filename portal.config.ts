@@ -10,7 +10,8 @@ export default defineConfig({
   name: "Municipality of Tanay, Rizal",
   shortName: "Tanay",
   operator: {
-    name: "BetterTanay.org"
+    name: "BetterTanay.org",
+    url: "https://bettertanay.org"
   },
   api: "https://budget.bettergov.ph",
   scope: {

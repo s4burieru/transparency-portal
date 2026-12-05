@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import type { Envelope, ProjectDetail, Version } from '../api/types';
+import type { Envelope, ProjectDetail, ProjectRoadLine, ProjectRoadSegment, Version } from '../api/types';
 import { DATASET_KEYS, shortNameOf, type DatasetKey } from '../config';
 import { Await, Disclaimers, External, ReasonTags, StatusChip } from '../components/Bits';
 import { phpDelta, phpFull } from '../lib/format';
@@ -162,6 +162,8 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
             </div>
           </dl>
 
+          <SourceDetails p={p} />
+
           <div className="report">
             <p className="label">Seen this project on the ground?</p>
             {report ? (
@@ -183,5 +185,92 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
 
       <Disclaimers items={env.disclaimers} />
     </article>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Source extraction: what the source document itself shows, passed through.
+// Only rendered when the API carries it; reader words, never field names.
+// ---------------------------------------------------------------------------
+
+/** The source workbench's record, per version. `record` is absent on many rows. */
+function SourceDetails({ p }: { p: ProjectDetail }) {
+  const sides = [
+    { name: 'NEP', line: p.record?.nep ?? null },
+    { name: 'House bill', line: p.record?.house ?? null },
+  ].filter((s): s is { name: string; line: ProjectRoadLine } => s.line != null);
+  if (!sides.length) return null;
+  return (
+    <section className="source-extract" aria-labelledby="source-h">
+      <h3 id="source-h" className="sub-h">Where this line comes from</h3>
+      {sides.map((s) => <SourceSide key={s.name} name={s.name} line={s.line} />)}
+    </section>
+  );
+}
+
+function SourceSide({ name, line }: { name: string; line: ProjectRoadLine }) {
+  const src = line.source ?? null;
+  const segments = (line.segments ?? []).filter(hasSegmentLocation);
+  // Full source rows can list coordinates without a segments array; keep to what is printed.
+  const cited = Boolean(src?.source_pdf) || src?.printed_page != null || src?.pdf_page != null;
+  const flagged = (line.review_flags?.length ?? 0) > 0 ||
+    (line.original_review_flags?.length ?? 0) > 0 ||
+    segments.some((s) => (s.review_flags?.length ?? 0) > 0);
+  if (!cited && segments.length === 0 && !flagged) return null;
+  return (
+    <div className="source-side">
+      <p className="label">{name}</p>
+      <dl className="details">
+        {src?.source_pdf && (
+          <div>
+            <dt className="label">Source document</dt>
+            <dd>{src.source_pdf}</dd>
+          </div>
+        )}
+        {src?.printed_page != null && (
+          <div>
+            <dt className="label">Printed page</dt>
+            <dd>{src.printed_page}</dd>
+          </div>
+        )}
+        {src?.pdf_page != null && (
+          <div>
+            <dt className="label">Page in the PDF file</dt>
+            <dd>{src.pdf_page}</dd>
+          </div>
+        )}
+        {segments.map((s, i) => <SegmentItem key={s.id ?? i} segment={s} index={i} total={segments.length} />)}
+      </dl>
+      {flagged && <p className="fine">The source marks this line for review; check the source page.</p>}
+      {segments.length > 0 && (
+        <p className="fine">
+          Coordinates are as extracted from the source document. Straight-line length between start and end is not road length.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function hasSegmentLocation(s: ProjectRoadSegment): boolean {
+  return s.start_latitude != null || s.start_longitude != null || s.end_latitude != null || s.end_longitude != null;
+}
+
+function coord(lat: number | null, lon: number | null): string {
+  return lat != null && lon != null ? `${lat}, ${lon}` : '—';
+}
+
+function SegmentItem({ segment, index, total }: { segment: ProjectRoadSegment; index: number; total: number }) {
+  const start = coord(segment.start_latitude, segment.start_longitude);
+  const end = coord(segment.end_latitude, segment.end_longitude);
+  const km = segment.straight_line_distance_km;
+  return (
+    <div>
+      <dt className="label">{total > 1 ? `Road segment ${index + 1}` : 'Road segment'}</dt>
+      <dd>
+        Start {start}<span className="sep">·</span>End {end}
+        {km != null && <><span className="sep">·</span>{km} km straight-line</>}
+        {segment.section_label && <><span className="sep">·</span>{segment.section_label}</>}
+      </dd>
+    </div>
   );
 }

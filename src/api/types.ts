@@ -126,12 +126,90 @@ export interface ProjectRow {
 
 export interface Labelled { code: string; label: string; help?: string }
 
+/** Where in the source document a line sits. Numbers are the API's; null means the source does not give it. */
+export interface ProjectSourceCitation {
+  /** The document file, as named in the source. */
+  source_pdf?: string | null;
+  /** Line id in the source. */
+  row_id?: string | null;
+  /** Position in the PDF file (1-based), as printed. */
+  pdf_page?: number | null;
+  /** Page number printed on the page. */
+  printed_page?: number | null;
+  /** Row within the table on that page. */
+  table_row?: number | null;
+}
+
+/** A place on the map, in decimal degrees. */
+export interface ProjectPoint {
+  id?: string;
+  /** "start" | "end". */
+  role?: string | null;
+  longitude: number | null;
+  latitude: number | null;
+}
+
+/** One road segment as extracted from the source document's coordinates. */
+export interface ProjectRoadSegment {
+  id?: string;
+  section_label?: string | null;
+  /** Basis for pairing start and end, e.g. "single_pair". */
+  pairing_basis?: string | null;
+  start_longitude: number | null;
+  start_latitude: number | null;
+  end_longitude: number | null;
+  end_latitude: number | null;
+  /** Straight-line distance between start and end, kilometres, as extracted; not road length. */
+  straight_line_distance_km?: number | null;
+  /** Source extraction markers; empty when none. */
+  review_flags?: unknown[];
+  status?: string | null;
+}
+
+/** One version's line as the source workbench read it (`record.nep` / `record.house`). */
+export interface ProjectRoadLine {
+  id?: string;
+  /** "nep" | "hgab2" | "hgab3". */
+  stage?: string;
+  title?: string;
+  region?: string | null;
+  amount_php?: number | null;
+  source?: ProjectSourceCitation | null;
+  /** Coordinates as printed in the source. */
+  coordinates_raw?: string | null;
+  /** One [start, end] pair per segment, [longitude, latitude]. */
+  coordinates?: number[][][] | null;
+  coordinates_interpreted?: string | null;
+  /** What the coordinates were read from, e.g. "original_ocr". */
+  coordinate_text_basis?: string | null;
+  segment_count?: number | null;
+  point_count?: number | null;
+  /** Extraction status, e.g. "normalized". */
+  status?: string | null;
+  review_flags?: unknown[];
+  original_review_flags?: unknown[];
+  normalization_rules?: unknown[];
+  segments?: ProjectRoadSegment[];
+  points?: ProjectPoint[];
+  path_labels?: string[];
+}
+
 export interface ProjectDetail extends ProjectRow {
   house_match: string | null;
   reading_status: string | null;
   api_presence: string | null;
   confidence: number | null;
   length_m: number | null;
+  /** Which document each version was read from (`nep2027-fmr`, `nep2027-vol-iib`, …). */
+  nep_doc?: string | null;
+  hgab2_doc?: string | null;
+  hgab3_doc?: string | null;
+  /** The source workbench's full record, passed through; shape as the workbench writes it. */
+  record?: {
+    comparison?: Record<string, unknown> | null;
+    nep?: ProjectRoadLine | null;
+    house?: ProjectRoadLine | null;
+  } | null;
   labels: {
     status: Labelled & { group: BridgeGroup; group_label: string; held: boolean };
     match: Labelled | null;

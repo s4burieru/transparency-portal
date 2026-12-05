@@ -130,6 +130,15 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
 
       <OfficesSection />
 
+      <section className="section" aria-labelledby="enacted-h">
+        <h2 id="enacted-h" className="section-h">Enacted budgets 2020–2026</h2>
+        <p>
+          The national budget (GAA) Congress passed each year: lines naming {name} in any department, and the whole-budget
+          history of the DPWH office serving {name}. Not the municipal budget.{' '}
+          <Link to="/gaa">Budgets 2020–2026 →</Link>
+        </p>
+      </section>
+
       <section className="section" aria-labelledby="groups-h">
         <h2 id="groups-h" className="section-h">What the House bill did to them</h2>
         <div className="groups" role="group" aria-label="Filter by status">
