@@ -90,8 +90,9 @@ Readers are citizens, not analysts.
 
 ## Code conventions
 
-- React 19 function components, TypeScript strict, React Router. Three runtime
-  dependencies; add one only when it clearly earns its weight (the site should stay small).
+- React 19 function components, TypeScript strict, React Router. Four runtime
+  dependencies (React, ReactDOM, React Router, Vercel Analytics); add one only
+  when it clearly earns its weight (the site should stay small).
 - Match the surrounding code: its comment density (comments say why), naming and idiom.
 - Keep `src/config.ts`, `src/lib/*` and `src/api/*` free of browser- and Vite-only APIs:
   the scripts import them under Node.
@@ -101,7 +102,9 @@ Readers are citizens, not analysts.
 
 ## Do not
 
-- Do not add a backend, database, analytics or tracking. The portal is static by design.
+- Do not add a backend, database, or tracking. The portal is static by design.
+  The one exception is Vercel Analytics for visitor counting (`<Analytics />`,
+  cookieless; active only on Vercel deployments); nothing else phones home.
 - Do not collect citizen reports in the portal. They go to one central service on
   budget.bettergov.ph through the link contract in `docs/reporting.md`.
 - Do not commit secrets (`.env`, API tokens). The portal needs none.
